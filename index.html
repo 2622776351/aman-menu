@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✿ 阿满的专属食谱 ✿</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <div class="page-shell">
+    <!-- Hero Header -->
+    <header class="hero-card">
+      <div class="hero-main">
+        <div class="hero-badge-row">
+          <span class="storage-badge" id="storageBadge">☁ 连接云端中...</span>
+          <span class="mode-badge locked" id="modeBadge">👀 只读浏览模式</span>
+        </div>
+        <h1 class="hero-title">✿ 阿满的专属食谱 ✿</h1>
+        <p class="hero-subtitle">记录每一口喜欢与踩雷 · 随时在线更新，分享给朋友也能一眼看懂</p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-soft" id="btnJumpPicker" title="随机抽一道爱吃的菜">
+          <span class="btn-ico">🎲</span>今天吃什么
+        </button>
+        <button type="button" class="btn btn-soft" id="btnExport" title="导出与原表格一致的 Excel 文件">
+          <span class="btn-ico">📥</span>导出 Excel
+        </button>
+        <button type="button" class="btn btn-primary" id="btnAuthToggle">
+          <span class="btn-ico">🔐</span>解锁编辑
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Row -->
+    <section class="kpi-grid" aria-label="食谱核心指标">
+      <article class="kpi-card kpi-total">
+        <div class="kpi-label">✿ 总记录</div>
+        <div class="kpi-value"><span id="kpiTotal">0</span><small>项</small></div>
+      </article>
+      <article class="kpi-card kpi-like">
+        <div class="kpi-label">♥ 爱吃</div>
+        <div class="kpi-value"><span id="kpiLike">0</span><small>项</small></div>
+      </article>
+      <article class="kpi-card kpi-dislike">
+        <div class="kpi-label">✕ 不吃</div>
+        <div class="kpi-value"><span id="kpiDislike">0</span><small>项</small></div>
+      </article>
+      <article class="kpi-card kpi-note">
+        <div class="kpi-label">✎ 已填备注</div>
+        <div class="kpi-value"><span id="kpiNote">0</span><small>项</small></div>
+      </article>
+      <article class="kpi-card kpi-rate">
+        <div class="kpi-label">★ 爱吃占比</div>
+        <div class="kpi-value"><span id="kpiRate">0%</span></div>
+      </article>
+    </section>
+
+    <!-- Main Two-Column Content -->
+    <main class="main-layout">
+      <!-- Left: Recipe List & Filters -->
+      <section class="panel list-panel" aria-label="食谱清单">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">❀ 食谱清单</h2>
+            <span class="count-pill" id="filteredCount">共 0 项</span>
+          </div>
+          <div class="editor-toolbar" id="editorToolbar" hidden>
+            <button type="button" class="btn btn-outline btn-sm" id="btnImportOpen">
+              <span class="btn-ico">📤</span>导入 Excel
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddOpen">
+              <span class="btn-ico">＋</span>新增菜品
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.5-3.5" stroke-linecap="round"></path>
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="搜索食物名称、分类或备注（如：香菜、有味）..."
+              autocomplete="off"
+            />
+          </div>
+          <div class="pref-tabs" role="tablist" aria-label="按喜好筛选">
+            <button type="button" class="pref-tab active" data-pref="all">
+              全部 <span class="tab-num" id="tabCountAll">0</span>
+            </button>
+            <button type="button" class="pref-tab pref-like" data-pref="like">
+              ♥ 爱吃 <span class="tab-num" id="tabCountLike">0</span>
+            </button>
+            <button type="button" class="pref-tab pref-dislike" data-pref="dislike">
+              ✕ 不吃 <span class="tab-num" id="tabCountDislike">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="category-strip" id="categoryStrip" aria-label="按美食分类筛选"></div>
+
+        <div class="recipe-list" id="recipeList">
+          <div class="loading-state">正在加载阿满的食谱...</div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar -->
+      <aside class="sidebar-col">
+        <section class="panel picker-panel" id="pickerSection">
+          <div class="panel-header compact">
+            <h2 class="panel-title">🎲 今天吃什么</h2>
+            <select id="pickerCategory" class="mini-select" aria-label="抽选分类">
+              <option value="all">全部爱吃</option>
+            </select>
+          </div>
+          <div class="picker-stage" id="pickerStage">
+            <div class="picker-result-name" id="pickerResultName">点下方按钮抽一道～</div>
+            <div class="picker-result-meta" id="pickerResultMeta">仅从「♥ 爱吃」清单里随机抽取</div>
+          </div>
+          <div class="picker-actions">
+            <button type="button" class="btn btn-primary btn-block" id="btnSpinPicker">
+              ✨ 随机抽一个爱吃的
+            </button>
+          </div>
+        </section>
+
+        <section class="panel portrait-panel">
+          <div class="panel-header compact">
+            <h2 class="panel-title">♡ 饮食画像</h2>
+          </div>
+          <div class="portrait-grid">
+            <div class="portrait-item p-fav">
+              <span class="portrait-label">♥ 最爱分类</span>
+              <strong class="portrait-val" id="portraitFav">—</strong>
+            </div>
+            <div class="portrait-item p-avoid">
+              <span class="portrait-label">✕ 不吃最多</span>
+              <strong class="portrait-val" id="portraitAvoid">—</strong>
+            </div>
+            <div class="portrait-item p-most">
+              <span class="portrait-label">✿ 记录最多</span>
+              <strong class="portrait-val" id="portraitMost">—</strong>
+            </div>
+            <div class="portrait-item p-note">
+              <span class="portrait-label">✎ 备注率</span>
+              <strong class="portrait-val" id="portraitNoteRate">0%</strong>
+            </div>
+          </div>
+          <div class="legend-strip">
+            <span class="legend-chip like">♥ 爱吃 · 草莓甜粉</span>
+            <span class="legend-chip dislike">✕ 不吃 · 香芋丁香</span>
+          </div>
+        </section>
+
+        <section class="panel dashboard-panel">
+          <div class="panel-header compact">
+            <h2 class="panel-title">✿ 分类偏好看板</h2>
+            <span class="panel-hint">点击分类可筛选</span>
+          </div>
+          <div class="dash-table-head">
+            <span>美食分类</span>
+            <span class="col-num">♥</span>
+            <span class="col-num">✕</span>
+            <span class="col-rate">爱吃率</span>
+          </div>
+          <div class="dash-rows" id="dashboardRows"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <span>✿ 阿满的专属食谱 · 草莓甜粉 × 香芋丁香配色版</span>
+      <span class="footer-sep">·</span>
+      <span>支持实时同步与 Excel（.xlsx）双向互通</span>
+    </footer>
+  </div>
+
+  <!-- Modal: Unlock Edit Mode -->
+  <div class="modal-backdrop" id="authModal" hidden>
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <div class="modal-header">
+        <h3 id="authModalTitle">🔐 解锁编辑模式</h3>
+        <button type="button" class="icon-close" data-close-modal="authModal" aria-label="关闭">✕</button>
+      </div>
+      <form id="authForm" class="modal-body">
+        <p class="modal-desc">输入编辑密码后，即可随时新增、修改、删除菜品或导入 Excel。其他人无需密码仍可直接查看。</p>
+        <label class="field-label" for="passwordInput">编辑密码</label>
+        <input
+          type="password"
+          id="passwordInput"
+          class="text-input"
+          placeholder="请输入编辑密码"
+          required
+          autocomplete="current-password"
+        />
+        <p class="form-error" id="authError" hidden></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="authModal">取消</button>
+          <button type="submit" class="btn btn-primary" id="btnAuthSubmit">确认解锁</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Recipe -->
+  <div class="modal-backdrop" id="recipeModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="recipeModalTitle">
+      <div class="modal-header">
+        <h3 id="recipeModalTitle">✿ 新增菜品</h3>
+        <button type="button" class="icon-close" data-close-modal="recipeModal" aria-label="关闭">✕</button>
+      </div>
+      <form id="recipeForm" class="modal-body">
+        <input type="hidden" id="recipeId" />
+
+        <div class="form-group">
+          <label class="field-label" for="recipeName">食物 / 菜品名称 <span class="req">*</span></label>
+          <input
+            type="text"
+            id="recipeName"
+            class="text-input"
+            placeholder="例如：糖醋排骨、草莓大福、折耳根..."
+            maxlength="80"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <span class="field-label">♥ 爱吃 / 不吃 <span class="req">*</span></span>
+          <div class="pref-picker">
+            <label class="pref-choice choice-like">
+              <input type="radio" name="preference" value="like" checked />
+              <span class="choice-box">
+                <strong>♥ 爱吃</strong>
+                <small>草莓甜粉 · 推荐常吃</small>
+              </span>
+            </label>
+            <label class="pref-choice choice-dislike">
+              <input type="radio" name="preference" value="dislike" />
+              <span class="choice-box">
+                <strong>✕ 不吃</strong>
+                <small>香芋丁香 · 避雷提醒</small>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="field-label">美食分类</span>
+          <div class="cat-picker" id="modalCategoryPicker"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="recipeNote">✎ 备注（口味、忌口细节、推荐店铺等）</label>
+          <textarea
+            id="recipeNote"
+            class="text-input textarea-input"
+            rows="3"
+            maxlength="300"
+            placeholder="例如：要微辣不要葱花、有味不吃！..."
+          ></textarea>
+        </div>
+
+        <p class="form-error" id="recipeError" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="recipeModal">取消</button>
+          <button type="submit" class="btn btn-primary" id="btnRecipeSubmit">保存记录</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Import Excel -->
+  <div class="modal-backdrop" id="importModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+      <div class="modal-header">
+        <h3 id="importModalTitle">📤 导入 Excel（.xlsx）</h3>
+        <button type="button" class="icon-close" data-close-modal="importModal" aria-label="关闭">✕</button>
+      </div>
+      <form id="importForm" class="modal-body">
+        <p class="modal-desc">支持直接导入你的《阿满的食谱.xlsx》或任意包含「食物/菜品、美食分类、爱吃/不吃、备注」列的表格。</p>
+
+        <label class="dropzone" id="importDropzone" for="excelFileInput">
+          <input type="file" id="excelFileInput" accept=".xlsx" hidden />
+          <div class="dropzone-icon">📊</div>
+          <div class="dropzone-text" id="dropzoneText">点击选择或拖入 .xlsx 文件</div>
+          <div class="dropzone-sub">自动识别原表格排版，无需手动调整格式</div>
+        </label>
+
+        <div class="form-group">
+          <span class="field-label">导入方式</span>
+          <div class="import-mode-list">
+            <label class="radio-card">
+              <input type="radio" name="importMode" value="merge" checked />
+              <div>
+                <strong>合并更新（推荐）</strong>
+                <small>保留现有记录；同名菜品自动更新，新菜品自动追加</small>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="importMode" value="replace" />
+              <div>
+                <strong>完全覆盖</strong>
+                <small>清空网站现有记录，替换为该 Excel 内的全部菜品</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <p class="form-error" id="importError" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="importModal">取消</button>
+          <button type="submit" class="btn btn-primary" id="btnImportSubmit">开始导入</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="./exceljs.min.js" defer></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
